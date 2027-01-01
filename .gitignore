@@ -1,0 +1,18 @@
+# ROMs und befuellte Programmierdateien gehoeren nie ins Repo
+*.zip
+*.cpu
+*.snd
+*.rom
+*.jic
+*.bin
+*.img
+*.hex
+# Freeplay-Patches (docs/data/freeplay_patches.js, von McZonk) gehoeren ins Repo, siehe README
+Thumbs.db
+# lokale Projektnotizen
+PROJECT.md
+CLAUDE.md
+
+# von tools/release.py gebaut
+upload/
+__pycache__/
