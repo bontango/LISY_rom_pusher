@@ -137,7 +137,7 @@ tbody tr:nth-child(even) { background: #f3f3f3; }
 GottFA1, GottFA80, Gosof80 and Gosof80B</strong></p>
 <p><strong>User manual</strong></p>
 <p><a href="mailto:ralf@lisy.dev">ralf@lisy.dev</a></p>
-<p>Document version 1.0, 1 January 2027</p>
+<p>Document version 1.1, 1 January 2027</p>
 <blockquote>
 <p>German version: <a href="LISY_ROM_Pusher_Bedienungsanleitung.html">LISY_ROM_Pusher_Bedienungsanleitung.html</a>.
 French version: <a href="LISY_ROM_Pusher_manuel_utilisateur.html">LISY_ROM_Pusher_manuel_utilisateur.html</a>.
@@ -249,8 +249,9 @@ on.</li>
 file is shown behind each variant. The matching release is included in
 the page, there is nothing to download first. If you are not sure which
 variant you have, compare it with the version number your board shows at
-power on: a GottFA80 PLuS showing 515, for example, needs
-<code>GottFA80_PLuS_v515.jic</code>. The manual of your board lists all
+power on: a GottFA80 PLuS showing P 516, for example, needs
+<code>GottFA80_PLuS_v516.jic</code>. If it shows an older number like 515,
+take the same variant; the file also updates the FPGA program. The manual of your board lists all
 variants.</p>
 <p>You can also drop your own <code>.jic</code> on the page. This is
 meant for other versions or for files you built yourself. If the page
@@ -334,6 +335,46 @@ manuals</a></li>
 <p>Then switch off, <strong>remove the SD card</strong> and switch on
 again. If a card is inserted, the games are read from the card and not
 from the flash.</p>
+<p><strong>GottFA80S HW 2.0</strong> has no SD card, it always needs a
+file with game ROMs. Select the game with DIP bank S6 and free play with
+Dip1 of S8. If LED4 is lit and the game does not start, no game is stored
+under this number. Choose the variant by the FPGA and the sound you
+want:</p>
+<table>
+<thead>
+<tr>
+<th>Version</th>
+<th>FPGA</th>
+<th>Integrated sound</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S 555</td>
+<td>EP4CE6</td>
+<td>System 80/80A, without speech</td>
+</tr>
+<tr>
+<td>S 565</td>
+<td>EP4CE10</td>
+<td>also the System 80B games Rock to Excalibur (43 to 56)</td>
+</tr>
+<tr>
+<td>S 575</td>
+<td>EP4CE10</td>
+<td>only Bad Girls, Big House, Hot Shots and Night Moves (57, 58, 59, 61)</td>
+</tr>
+<tr>
+<td>S 585</td>
+<td>EP4CE10</td>
+<td>as S 555, with speech (Votrax)</td>
+</tr>
+</tbody>
+</table>
+<p>For S 565 and S 575 the page also adds the sound ROMs of the System 80B
+games. They are in the same PinMAME ZIPs and have their own line in the
+list, marked <em>sound</em>. If they are missing, the game runs without
+sound and LED4 is lit.</p>
 <h3 id="52-mpu-boards-with-esp32">5.2. MPU boards with ESP32</h3>
 <p>For the boards with ESP32 you get a <code>.bin</code> file with the
 ROMs only; the FPGA program on the board stays as it is. Open

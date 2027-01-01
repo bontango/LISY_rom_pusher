@@ -5,14 +5,17 @@ LRP.base = LRP.base || {};
 
 (function () {
   'use strict';
-  const BLK = 0x800, DIRBLK = 2, DIRMAX = 0x180000 / BLK;
+  const BLK = 0x800, DIRBLK = 2, DIRMAX = 0x180000 / BLK, SND = 0x170000 - 0x80000;
   // Flash-Baustein -> Groesse und Beginn des ROM-Bereichs, dazu die FPGAs, die ihn nutzen
-  const CHIPS = { EPCS16: { size: 0x200000, rom: 0x80000, fpga: ['EP4CE6', '10CL006Y'] }, EPCS4: { size: 0x80000, rom: 0x40000, fpga: ['EP2C5', 'EP4CE6'] } };
+  const CHIPS = { EPCS16: { size: 0x200000, rom: 0x80000, fpga: ['EP4CE6', '10CL006Y', 'EP4CE10'] }, EPCS4: { size: 0x80000, rom: 0x40000, fpga: ['EP2C5', 'EP4CE6'] } };
   // Spielauswahl: slots = Plaetze, slot = Byte je Spiel, dip = Schalter. empty = so erkennt das Board leere Plaetze
   const blank = s => s.every(x => x === 0xFF);
   const FAM = {
     fa1: { slots: 16, slot: 0x4000, dip: 4, empty: s => s[0] === 0xFF },
-    fa80: { slots: 128, slot: 0x4000, dip: 6, empty: s => s[0x3FFC] === 0xFF && s[0x3FFD] === 0xFF },
+    fa80: { slots: 128, slot: 0x4000, dip: 6, dir: DIRMAX, empty: s => s[0x3FFC] === 0xFF && s[0x3FFD] === 0xFF },
+    // GottFA80S HW 2.0, EP4CE10: dazu ab SND die Sound-ROMs der 80B-Spiele, in LRP.games als n = 128 + Spiel
+    fa80s2: { slots: 128, slot: 0x4000, dip: 6, dir: SND / BLK, empty: s => s[0x3FFC] === 0xFF && s[0x3FFD] === 0xFF },
+    fa80s3: { slots: 128, slot: 0x4000, dip: 6, dir: SND / BLK, empty: s => s[0x3FFC] === 0xFF && s[0x3FFD] === 0xFF },
     gs80: { slots: 64, slot: 0x1000, dip: 6, bank: 'S2', empty: blank },
     gs766: { slots: 64, slot: 0x6000, dip: 6, bank: 'S1', empty: blank },
     gs886g2: { slots: 24, slot: 0x10000, dip: 6, bank: 'S1', empty: blank },
@@ -20,8 +23,9 @@ LRP.base = LRP.base || {};
     gssys3: { slots: 24, slot: 0x10000, dip: 6, bank: 'S1', empty: blank }
   };
   LRP.FAM = FAM;
+  const sounds = fam => LRP.games[fam].filter(s => s.at !== undefined);
   // welche Systeme kommen fuer eine unbekannte Datei in Frage?
-  LRP.famsFor = i => i.epcs === 'EPCS4' ? [i.chip === 'EP2C5' ? 'fa1' : 'gs80'] : Object.keys(FAM).filter(f => f !== 'gs80' && (i.chip === 'EP4CE6' || !FAM[f].bank));
+  LRP.famsFor = i => i.epcs === 'EPCS4' ? [i.chip === 'EP2C5' ? 'fa1' : 'gs80'] : i.chip === 'EP4CE10' ? ['fa80', 'fa80s2', 'fa80s3'] : Object.keys(FAM).filter(f => f !== 'gs80' && (!FAM[f].dir || FAM[f].dir === DIRMAX) && (i.chip === 'EP4CE6' || !FAM[f].bank));
 
   // Fehler mit uebersetzbarem Schluessel
   class LrpError extends Error {
@@ -109,8 +113,8 @@ LRP.base = LRP.base || {};
 
   // --- ROM-Bereich: slots = Map(Nummer -> Bytes) ------------------------------------
   LRP.buildArea = function (fam, slots) {
-    const nums = [...slots.keys()].sort((a, b) => a - b);
-    if (fam !== 'fa80') {
+    const nums = [...slots.keys()].filter(n => n < FAM[fam].slots).sort((a, b) => a - b), { dir: max } = FAM[fam];
+    if (!max) {
       const { slot } = FAM[fam];
       const a = new Uint8Array((fam === 'fa1' ? 16 : nums[nums.length - 1] + 1) * slot).fill(0xFF);
       for (const n of nums) a.set(slots.get(n), n * slot);
@@ -124,21 +128,24 @@ LRP.base = LRP.base || {};
       if (b === undefined) { b = blocks.length; blocks.push(p); cand.push(b); index.set(key, cand); }
       dir[n * 16 + c * 2] = (b + DIRBLK) >> 8; dir[n * 16 + c * 2 + 1] = (b + DIRBLK) & 255;
     }
-    if (DIRBLK + blocks.length > DIRMAX) throw new LrpError('e_too_big');
-    const a = new Uint8Array((DIRBLK + blocks.length) * BLK);
+    if (DIRBLK + blocks.length > max) throw new LrpError('e_too_big');
+    const snd = sounds(fam).filter(s => slots.has(s.n));
+    const a = new Uint8Array(Math.max((DIRBLK + blocks.length) * BLK, ...snd.map(s => s.at + s.size))).fill(0xFF);
     a.set(dir);
     blocks.forEach((p, i) => a.set(p, (DIRBLK + i) * BLK));
+    for (const s of snd) a.set(slots.get(s.n), s.at);
     return a;
   };
 
   // liest einen Slot so, wie es Flash_ROM.vhd tut; null = leer (Board meldet Fehler)
   LRP.readSlot = function (fam, a, n) {
-    const { slot, empty } = FAM[fam];
-    if (fam !== 'fa80') { const s = a.subarray(n * slot, (n + 1) * slot); return s.length === slot && !empty(s) ? s : null; }
+    const { slot, empty, dir, slots } = FAM[fam];
+    if (n >= slots) { const { at, size } = LRP.games[fam].find(x => x.n === n), s = a.subarray(at, at + size); return s.length === size && !blank(s) ? s : null; }
+    if (!dir) { const s = a.subarray(n * slot, (n + 1) * slot); return s.length === slot && !empty(s) ? s : null; }
     const out = new Uint8Array(slot).fill(0xFF);
     for (let c = 0; c < 8; c++) {
       const b = a[n * 16 + c * 2] << 8 | a[n * 16 + c * 2 + 1];
-      if (b < DIRBLK || b >= DIRMAX) return null;
+      if (b < DIRBLK || b >= dir) return null;
       out.set(a.subarray(b * BLK, (b + 1) * BLK), c * BLK);
     }
     return empty(out) ? null : out;
@@ -152,7 +159,7 @@ LRP.base = LRP.base || {};
       if (!equal(src.subarray(tail, src.length - 2), result.subarray(tail, result.length - 2))) throw new LrpError('e_verify', 'trailer');
       area = LRP.jicArea(result);
     }
-    for (let n = 0; n < FAM[fam].slots; n++) {
+    for (const n of [...Array(FAM[fam].slots).keys(), ...sounds(fam).map(s => s.n)]) {
       const got = LRP.readSlot(fam, area, n), want = slots.get(n);
       if (want ? !got || !equal(got, want) : got) throw new LrpError('e_verify', 'slot ' + n);
     }
@@ -284,8 +291,9 @@ LRP.base = LRP.base || {};
   }
   // Status je Slot: ok | warn | missing | none | reserved
   LRP.checkSlots = async function (fam, pool) {
-    const out = [], size = FAM[fam].slot;
+    const out = [];
     for (const s of LRP.games[fam]) {
+      const size = s.size || FAM[fam].slot, snd = s.at !== undefined;
       const res = { n: s.n, title: s.title, set: s.set, status: 'none', missing: [], noSound: [], notes: [], data: null, found: [] };
       out.push(res);
       if (s.reserved) { res.status = 'reserved'; continue; }
@@ -304,10 +312,13 @@ LRP.base = LRP.base || {};
         continue;
       }
       if (s.note) r.notes.push({ key: s.note, args: [] });
-      if (FAM[fam].empty(r.data) || fam === 'fa80' && !(r.data[0x3FFC] | r.data[0x3FFD])) throw new LrpError('e_vector', s.n);
+      if (snd ? blank(r.data) : FAM[fam].empty(r.data) || FAM[fam].dir && !(r.data[0x3FFC] | r.data[0x3FFD])) throw new LrpError('e_vector', s.n);
       res.data = r.data;
       res.status = r.noSound.length || r.notes.length ? 'warn' : 'ok';
     }
+    // Spiel ist da, seine 80B-Sound-ROMs fehlen: laeuft, aber stumm
+    for (const q of out) if (q.n >= FAM[fam].slots && !q.data) for (const r of out)
+      if (r.data && r.n % 64 === q.n - 128) { r.status = 'warn'; r.notes.push({ key: 'n_snd80b', args: [q.missing.map(p => p.name).join(', ')] }); }
     return out;
   };
 
@@ -317,7 +328,7 @@ LRP.base = LRP.base || {};
   };
   // kompletter Lauf: bauen und zuruecklesen. base = null -> roher ROM-Bereich (.bin)
   LRP.make = function (fam, slots, base) {
-    if (!slots.size) throw new LrpError('e_none');
+    if (![...slots.keys()].some(n => n < FAM[fam].slots)) throw new LrpError('e_none');
     const area = LRP.buildArea(fam, slots);
     const out = base ? LRP.buildJic(base, area) : area;
     LRP.verify(fam, slots, area, base, base ? out : null);

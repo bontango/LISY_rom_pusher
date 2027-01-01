@@ -43,7 +43,7 @@
       const d = new Uint8Array(await file.arrayBuffer());
       S.info = await LRP.identify(d); S.base = d;
       const k = S.info.known;
-      S.board = { id: 'own', kind: 'jic', own: true, fam: k ? k.fam : '', file: file.name, title: k ? k.title : '' };
+      S.board = { id: 'own', kind: 'jic', own: true, fam: k ? k.fam : '', file: file.name, title: k ? k.title : '', nosd: !!(k && k.nosd) };
       if (!k) {
         S.pending = S.board; S.board = null; S.fams = LRP.famsFor(S.info);
         if (S.fams.length === 1) S.board = { ...S.pending, fam: S.fams[0] };
@@ -75,7 +75,7 @@
     const slots = new Map(S.res.filter(r => r.data).map(r => [r.n, r.data]));
     const d = LRP.make(S.board.fam, slots, S.base);
     save(outName(), d);
-    S.out = { name: outName(), count: slots.size, sha: await LRP.digest('SHA-256', d) };
+    S.out = { name: outName(), count: [...slots.keys()].filter(isGame).length, sha: await LRP.digest('SHA-256', d) };
   });
   const detail = r => [
     ...(r.missing.length ? [t('missing', [...r.missing, ...r.noSound].map(p => p.name + (p.patch ? ' (' + t('fp') + ')' : '')).join(', '))] : []),
@@ -98,8 +98,10 @@
     d.title = s.trim(); d.setAttribute('role', 'img'); d.setAttribute('aria-label', s.trim());
     return d;
   }
+  const isGame = n => n < LRP.FAM[S.board.fam].slots;       // darueber: 80B-Sound-ROMs (GottFA80S HW 2.0)
   const variants = () => LRP.boards.filter(b => b.board === S.model);
   function howto(b) {
+    if (b.nosd) return t('how_nosd');
     const bank = LRP.FAM[b.fam].bank;
     if (!bank) return t(b.kind === 'bin' ? 'how_bin' : 'how_jic');
     return [t('how_gs', bank), ...(b.fam === 'gs80' || b.fam === 'gs766' ? [] : [t('how_u1')]), ...(b.fam === 'gssys3' ? [t('how_sys3')] : [])].join(' ');
@@ -111,7 +113,7 @@
     document.querySelectorAll('.manual').forEach(x => { x.href = t('manual_url'); });
     $('nopatch').hidden = !!LRP.patches;
     // Auswahl in zwei Stufen: Platine, dann Variante (= Datei)
-    $('board').replaceChildren(new Option(t('choose'), ''), ...[['g_sys1', f => f === 'fa1'], ['g_sys80', f => f === 'fa80'], ['g_sound', f => f.startsWith('gs')]].map(([k, hit]) => {
+    $('board').replaceChildren(new Option(t('choose'), ''), ...[['g_sys1', f => f === 'fa1'], ['g_sys80', f => f.startsWith('fa80')], ['g_sound', f => f.startsWith('gs')]].map(([k, hit]) => {
       const g = document.createElement('optgroup'); g.label = t(k);
       g.append(...[...new Set(LRP.boards.filter(b => hit(b.fam)).map(b => b.board))].map(b => new Option(b, b))); return g;
     }));
@@ -143,13 +145,13 @@
     $('romList').replaceChildren(...ar.map(a => line(a.used ? '' : 'muted', a.name + ': ' + (a.used ? t('a_ok', a.used) : t('a_none')))));
     // 3
     const res = S.res || [], rows = res.filter(r => $('all').checked || r.status !== 'none' && r.status !== 'reserved');
-    const ready = res.filter(r => r.data).length;
-    $('sum').replaceChildren(line(ready ? 'ok' : 'muted', S.board && ar.length ? t('sum', ready, res.filter(r => r.status !== 'reserved').length, res.filter(r => r.status === 'missing').length) : t('sum0')));
+    const games = res.filter(r => isGame(r.n)), ready = games.filter(r => r.data).length;
+    $('sum').replaceChildren(line(ready ? 'ok' : 'muted', S.board && ar.length ? t('sum', ready, games.filter(r => r.status !== 'reserved').length, games.filter(r => r.status === 'missing').length) : t('sum0')));
     $('games').hidden = !rows.length;
-    $('dipHead').textContent = 'DIP' + (S.board && LRP.FAM[S.board.fam].bank ? ' ' + LRP.FAM[S.board.fam].bank : '');
+    $('dipHead').textContent = 'DIP' + (S.board && S.board.nosd ? ' S6' : S.board && LRP.FAM[S.board.fam].bank ? ' ' + LRP.FAM[S.board.fam].bank : '');
     $('games').tBodies[0].replaceChildren(...rows.map(r => {
-      const tr = el('tr'), fp = S.board.fam === 'fa80' && r.n >= 64, num = fp ? r.n - 64 : r.n;
-      const a = el('td', 'num', num + (fp ? ' · ' + t('fp') : '')), b = el('td'), c = el('td', '', r.title), d = el('td', r.status, t('st_' + r.status));
+      const tr = el('tr'), snd = !isGame(r.n), fp = !snd && S.board.fam.startsWith('fa80') && r.n >= 64, num = snd ? r.n - 128 : fp ? r.n - 64 : r.n;
+      const a = el('td', 'num', num + (fp ? ' · ' + t('fp') : snd ? ' · ' + t('snd') : '')), b = el('td'), c = el('td', '', r.title), d = el('td', r.status, t('st_' + r.status));
       b.append(dip(num, LRP.FAM[S.board.fam].dip));
       if (!r.data && r.set) c.append(el('small', '', t('setname', ROMSETS(r))));
       if (r.status !== 'none') detail(r).forEach(x => d.append(el('small', '', x)));

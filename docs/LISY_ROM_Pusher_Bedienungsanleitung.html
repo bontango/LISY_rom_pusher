@@ -137,7 +137,7 @@ tbody tr:nth-child(even) { background: #f3f3f3; }
 GottFA80, Gosof80 und Gosof80B einsetzen</strong></p>
 <p><strong>Bedienungsanleitung</strong></p>
 <p><a href="mailto:ralf@lisy.dev">ralf@lisy.dev</a></p>
-<p>Dokumentversion 1.0, 1. Januar 2027</p>
+<p>Dokumentversion 1.1, 1. Januar 2027</p>
 <blockquote>
 <p>Deutsche Fassung von <a href="LISY_ROM_Pusher_user_manual.html">LISY_ROM_Pusher_user_manual.html</a>.
 Version française : <a href="LISY_ROM_Pusher_manuel_utilisateur.html">LISY_ROM_Pusher_manuel_utilisateur.html</a>.
@@ -246,8 +246,10 @@ einschalten.</li>
 steht der Name der Release-Datei. Das passende Release ist in der Seite
 enthalten, Sie müssen vorher nichts herunterladen. Wenn Sie Ihre
 Variante nicht kennen, vergleichen Sie mit der Versionsnummer, die Ihre
-Platine beim Einschalten anzeigt: Eine GottFA80 PLuS mit der Anzeige 515
-braucht zum Beispiel <code>GottFA80_PLuS_v515.jic</code>. Alle Varianten
+Platine beim Einschalten anzeigt: Eine GottFA80 PLuS mit der Anzeige P
+516 braucht zum Beispiel <code>GottFA80_PLuS_v516.jic</code>. Zeigt sie
+eine ältere Nummer wie 515, nehmen Sie dieselbe Variante; die Datei
+aktualisiert dann auch das FPGA-Programm. Alle Varianten
 stehen in der Anleitung Ihrer Platine.</p>
 <p>Sie können auch eine eigene <code>.jic</code> auf die Seite ziehen.
 Das ist für andere Versionen oder selbst gebaute Dateien gedacht. Kennt
@@ -334,6 +336,46 @@ GottFA80-Anleitungen</a> (englisch)</li>
 <p>Danach ausschalten, <strong>SD-Karte entfernen</strong> und wieder
 einschalten. Steckt eine Karte, werden die Spiele von der Karte gelesen
 und nicht aus dem Flash.</p>
+<p><strong>GottFA80S HW 2.0</strong> hat keine SD-Karte und braucht immer
+eine Datei mit Spiel-ROMs. Das Spiel wird mit DIP-Bank S6 gewählt,
+Freispiel mit Dip1 von S8. Leuchtet LED4 und das Spiel startet nicht,
+liegt unter dieser Nummer kein Spiel. Die Variante richtet sich nach dem
+FPGA und dem gewünschten Sound:</p>
+<table>
+<thead>
+<tr>
+<th>Version</th>
+<th>FPGA</th>
+<th>Eingebauter Sound</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S 555</td>
+<td>EP4CE6</td>
+<td>System 80/80A, ohne Sprache</td>
+</tr>
+<tr>
+<td>S 565</td>
+<td>EP4CE10</td>
+<td>zusätzlich die System-80B-Spiele Rock bis Excalibur (43 bis 56)</td>
+</tr>
+<tr>
+<td>S 575</td>
+<td>EP4CE10</td>
+<td>nur Bad Girls, Big House, Hot Shots und Night Moves (57, 58, 59, 61)</td>
+</tr>
+<tr>
+<td>S 585</td>
+<td>EP4CE10</td>
+<td>wie S 555, mit Sprache (Votrax)</td>
+</tr>
+</tbody>
+</table>
+<p>Bei S 565 und S 575 setzt die Seite auch die Sound-ROMs der
+System-80B-Spiele ein. Sie stecken in denselben PinMAME-Zips und haben in
+der Liste eine eigene Zeile mit dem Zusatz <em>Sound</em>. Fehlen sie,
+läuft das Spiel ohne Ton und LED4 leuchtet.</p>
 <h3 id="52-mpu-platinen-mit-esp32">5.2. MPU-Platinen mit ESP32</h3>
 <p>Für die Platinen mit ESP32 erhalten Sie eine <code>.bin</code>-Datei,
 die nur die ROMs enthält; das FPGA-Programm auf der Platine bleibt, wie

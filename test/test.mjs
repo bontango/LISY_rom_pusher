@@ -52,8 +52,17 @@ const walk = d => fs.readdirSync(path.join(P, d), { withFileTypes: true }).flatM
 const refs = [...walk(B80), ...walk(B1), ...walk(BG)].filter(f => /_roms\.(jic|bin)$/.test(f) && !/v7\.98_roms/.test(f));
 for (const f of refs) {
   const b80 = Object.keys(F80B).find(k => f.includes('/' + k + '/'));
-  const fam = b80 ? F80B[b80][0] : f.startsWith(BG) ? 'gs80' : f.startsWith(B1) ? 'fa1' : 'fa80';
-  let slots = { fa1: full1, fa80: full80, gs80: fullG }[fam];
+  const s2 = /HW_2\.0\/EP4CE10(_Gen3)?\//.exec(f);
+  const fam = b80 ? F80B[b80][0] : f.startsWith(BG) ? 'gs80' : f.startsWith(B1) ? 'fa1' : s2 ? (s2[1] ? 'fa80s3' : 'fa80s2') : 'fa80';
+  let slots = { fa1: full1, fa80: full80, fa80s2: full80, fa80s3: full80, gs80: fullG }[fam];
+  // seit 01.01.2027 laesst make_flash_hex.ps1 die Slots ohne Spiel-ROM (11, 75) leer wie diese Seite
+  if (fam.startsWith('fa80')) {
+    const a = f.endsWith('.bin') ? rd(f) : L.jicArea(rd(f)), v = +/_v\d?(\d\d)_roms/.exec(f)[1];
+    const neu = L.readSlot(fam, a, 11) === null;
+    await t('Slots 11/75 leer ab x.x6/x.07 ' + path.basename(f), () => assert(neu === (L.readSlot(fam, a, 75) === null) && neu === (/HW_2\.0/.test(f) || (/v110|HW1\.x/.test(f) ? v >= 7 : v % 10 >= 6))));
+    if (neu) slots = new Map([...full80].filter(([n]) => n !== 11 && n !== 75));
+  }
+  if (s2) for (const x of await L.checkSlots(fam, pool80B)) if (x.n >= 128) { await t(fam + ': Sound-ROMs Spiel ' + (x.n - 128), () => assert(x.status === 'ok')); slots.set(x.n, x.data); }
   // v7.99 laesst die Luecken der SD-Karte leer, spaetere Dateien enthalten dort das Fuellmaterial
   if (/v7\.99_roms/.test(f)) slots = new Map([...fullG].filter(([n]) => !same(imgG[n], imgG[29])));
   if (b80) {         // Gosof80B: gleich der ganze Weg aus den echten PinMAME-Zips
@@ -69,9 +78,9 @@ for (const f of refs) {
     }
   });
 }
-await t('Anzahl Referenzen (>= 34 jic, >= 3 bin)', () => {
+await t('Anzahl Referenzen (>= 47 jic, >= 4 bin)', () => {
   const j = refs.filter(f => f.endsWith('.jic')).length, b = refs.length - j;
-  assert(j >= 34 && b >= 3, j + ' jic, ' + b + ' bin');
+  assert(j >= 47 && b >= 4, j + ' jic, ' + b + ' bin');
 });
 
 // --- 2. aus Zips ---
@@ -182,6 +191,21 @@ await t('EPCS4: Bitstream reicht in ROM-Bereich', async () => {
 await t('Systeme fuer unbekannte Dateien', async () => {
   const f = async id => L.famsFor(L.parseJic(await L.unpackBase(id))).join();
   assert(await f('gs80_7') === 'gs80' && await f('fa1_431') === 'fa1,fa80' && await f('gs80b_8') === 'fa1,fa80,gs766,gs886g2,gs886g3,gssys3', 'famsFor');
+});
+await t('EP4CE10: Systeme und Sound-Bereich', async () => {
+  const b = await L.unpackBase('fa80_s565'), i = L.parseJic(b);
+  assert(i.chip === 'EP4CE10' && L.famsFor(i).join() === 'fa80,fa80s2,fa80s3', i.chip);
+  assert((await L.identify(b)).known.nosd === true, 'nosd');
+  const s = new Map([[200, new Uint8Array(0x6000)]]);
+  await throws('e_none', async () => L.make('fa80s2', s, b));          // Sound ohne Spiel
+  const many = new Map(Array.from({ length: 128 }, (_, n) => [n, Uint8Array.from({ length: SLOT }, (_, k) => (k >> 11) * 31 + n + (k % 7) * (n + 1))]));
+  await throws('e_too_big', async () => L.make('fa80s2', many, b));    // Bloecke duerfen nicht in den Sound-Bereich
+});
+await t('80B-Spiel ohne Sound-ROMs -> Hinweis', async () => {
+  const p = new L.Pool(), s = L.games.fa80[43]; for (const q of s.parts) await p.take(source.get(q.crc), q.crc);
+  const r = await L.checkSlots('fa80s2', p), x = r.find(q => q.n === 43);
+  assert(x.data && x.status === 'warn' && x.notes.some(q => q.key === 'n_snd80b'), 'Hinweis fehlt');
+  assert(!(await L.checkSlots('fa80', p)).find(q => q.n === 43).notes.some(q => q.key === 'n_snd80b'), 'nur HW 2.0 EP4CE10');
 });
 await t('ROM-Bereich zu gross fuer EPCS4', async () => throws('e_too_big', async () => L.make('gs886g2', new Map([[4, new Uint8Array(0x10000)]]), await L.unpackBase('gs80_7'))));
 await t('Gosof80 HW 2.x (nur SD-Karte) wird abgelehnt', () => throws('e_no_loader', () => L.identify(rd(BG, 'Cyclone_IV_v4/GOSOF80_HW2.x_v3.103.jic'))));

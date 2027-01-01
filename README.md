@@ -55,7 +55,8 @@ python tools/release.py              takes them over, generates, tests, builds u
 For each entry in `tools/boards.json` the script looks in the same `bin` folder for the same file name with
 the same board id (first digit, or the number before the dot) and a higher version. If anything fails,
 `docs/`, `boards.json` and the last upload folder stay as they were. New boards are entered in
-`boards.json` by hand; the script reports new files without an entry. It does not commit or push anything.
+`boards.json` by hand (`"nosd": true` for boards without SD card); the script reports new files without an
+entry. GottFA80S S 52x, 53x and 63x are reported too: they cannot load games from the flash and get no entry. It does not commit or push anything.
 
 To publish, commit and push the changes: GitHub Pages serves `docs/` from `main`. `upload/rompusher` is a
 copy for another web server and is not needed for this.
@@ -72,6 +73,7 @@ FA_Control holds the same area without bit reversal. Slot layout: see `make_flas
 |---|---|---|
 | `fa1` | 16 KByte, 16 games | as on the SD card |
 | `fa80` | 16 KByte, 128 games | via directory, identical 2 KByte blocks stored once |
+| `fa80s2`, `fa80s3` | as `fa80` up to flash 0x16FFFF | GottFA80S HW 2.0 with EP4CE10: from 0x170000 also the 80B sound ROMs (games 43–56 or 57, 58, 59, 61); slot numbers 128 + game in `games.js` |
 | `gs80` | 4 KByte, 64 slots | as `make_sd.bat` of Gosof |
 | `gs766` | 24 KByte | yrom1, yrom2, drom |
 | `gs886g2`, `gs886g3`, `gssys3` | 64 KByte | yrom, drom |
@@ -82,7 +84,7 @@ Gosof80 HW 2.x to 4.x read games from SD card only. They are shown disabled in t
 ### Differences from the internal `_roms` files
 
 - Unused areas are FF. The internal files contain remains of other ROMs there.
-- Slots 11 and 75 (Mars Sound Only) stay empty, internally they only hold fill data.
+- Slots 11 and 75 (Mars Sound Only) stay empty, internally they only held fill data up to x.x5/x.06.
 - Slots 106 (Tag-Team), 109 (Rock Encore), 119 (Robo-War), free play: the internal ROMs differ too much from
   the original to be delivered as a patch. The PinMAME sets `tagtem2f`, `rock_efp`, `robowrfp` are used.
 - Other 80B free play slots: patch on the original; if that is missing, the PinMAME free play set.

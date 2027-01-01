@@ -305,6 +305,22 @@ def gen_gs80b(fam):
     return slots
 
 
+# --- GottFA80S HW 2.0 mit EP4CE10: Spiele wie fa80, dazu die Sound-ROMs der 80B-Boards ab Flash
+# 0x170000 (make_flash_hex.ps1 -Sound80B, snd_loader.vhd). at = Position im ROM-Bereich (ab 0x80000).
+SND80S = dict(fa80s2=[('gs766', range(43, 52)), ('gs886g2', range(52, 57))], fa80s3=[('gs886g3', (57, 58, 59, 61))])
+
+
+def gen_snd80s(fam, gs):
+    out, at = [], 0x170000 - 0x80000
+    for src, games in SND80S[fam]:
+        size = 0x6000 if src == 'gs766' else 0x10000
+        assert len(gs[src]) == len(games)
+        for s, game in zip(gs[src], games):
+            out.append(dict(s, n=128 + game, at=at, size=size)); at += size
+    assert at <= 0x180000
+    return out
+
+
 # --- Boards und Basis-JICs ----------------------------------------------------------------
 def jic_flash(b):
     """(Beginn des Flashinhalts, Beginn des ROM-Bereichs, Flashgroesse)"""
@@ -319,11 +335,12 @@ def jic_flash(b):
 # boards.json (gepflegt von release.py): 'angeboten' = in der Auswahl, 'frueher' = aeltere Releases
 # mit Flash-Lader, die nur erkannt werden. 'frueher' zuerst: bei gleichem Bitstream gewinnt das neue.
 with open(os.path.join(HERE, 'boards.json'), encoding='utf-8') as f: BOARDFILE = json.load(f)
-BOARDS = [(b['id'], b['fam'], b['file'], b['board'], b['variant'], k == 'angeboten') for k in ('frueher', 'angeboten') for b in BOARDFILE[k]]
-BINDIR = dict(fa1=BIN1, fa80=BIN80)        # alle uebrigen Familien: Gosof
+BOARDS = [(b['id'], b['fam'], b['file'], b['board'], b['variant'], k == 'angeboten', b.get('nosd', False)) for k in ('frueher', 'angeboten') for b in BOARDFILE[k]]
+BINDIR = dict(fa1=BIN1, fa80=BIN80, fa80s2=BIN80, fa80s3=BIN80)        # alle uebrigen Familien: Gosof
 BIN_BOARDS = [
     dict(id='fa1_bin', fam='fa1', kind='bin', board='GottFA1 PLuS', variant='HW 2.0x · Cyclone IV board v7 (ESP32)', file='GottFA1_PLuS_v4xx'),
     dict(id='fa80_bin', fam='fa80', kind='bin', board='GottFA80 PLuS', variant='HW 2.1x · Cyclone IV board v7.1 (ESP32)', file='GottFA80_PLuS_v8xx'),
+    dict(id='fa80_smdbin', fam='fa80', kind='bin', board='GottFA80', variant='SMD HW 1.1 · Cyclone IV board v7.1 (ESP32)', file='GottFA80_v110_v8xx'),
     # nur Hinweis in der Auswahl: diese Platinen lesen die Spiele ausschliesslich von SD-Karte
     dict(id='gs80_sd', fam='gs80', kind='sd', board='Gosof80', variant='HW 2.x / 3.x / 4.x', file=''),
 ]
@@ -334,16 +351,17 @@ def gen_boards():
     base = os.path.join(ROOT, 'docs', 'base')
     os.makedirs(base, exist_ok=True)
     good = set()
-    for bid, fam, rel, board, variant, offer in BOARDS:
+    for bid, fam, rel, board, variant, offer, nosd in BOARDS:
         title = board + ' ' + variant
         f = os.path.join(BINDIR.get(fam, BING), rel)
         b = rd(f); o, rom, size = jic_flash(b)
         assert set(b[o + rom:o + size]) == {0xFF}, 'ROMs in Basis-JIC: ' + f
         h = hashlib.sha256(b[o:o + rom]).hexdigest()
         good.add(h)
-        ident[h] = dict(ok=True, fam=fam, file=os.path.basename(rel), title=title)
+        flag = dict(nosd=True) if nosd else {}        # HW 2.0: keine SD-Karte, anderer Hinweistext
+        ident[h] = dict(ok=True, fam=fam, file=os.path.basename(rel), title=title, **flag)
         if offer:
-            out.append(dict(id=bid, fam=fam, kind='jic', board=board, variant=variant, title=title, file=os.path.basename(rel), v=hashlib.sha256(b).hexdigest()[:8]))
+            out.append(dict(id=bid, fam=fam, kind='jic', board=board, variant=variant, title=title, file=os.path.basename(rel), v=hashlib.sha256(b).hexdigest()[:8], **flag))
             z = base64.b64encode(gzip.compress(b, 9, mtime=0)).decode()
             with open(os.path.join(base, bid + '.js'), 'w', newline='\n') as g:
                 g.write('LRP.base[%s]=%s;\n' % (json.dumps(bid), json.dumps(z)))
@@ -377,7 +395,8 @@ if __name__ == '__main__':
     s1, att = gen1()
     gs = dict(gs80=gen_gs80(), **{f: gen_gs80b(f) for f in GS80B})
     boards, ident = gen_boards()
-    write('games.js', 'LRP.games={fa1:%s,\nfa80:%s,\n%s};\n' % (J(s1), J(s80), ',\n'.join(f + ':' + J(s) for f, s in gs.items())))
+    write('games.js', 'LRP.games={fa1:%s,\nfa80:%s,\n%s};\n' % (J(s1), J(s80), ',\n'.join(f + ':' + J(s) for f, s in gs.items()))
+          + ''.join('LRP.games.%s=LRP.games.fa80.concat(%s);\n' % (f, J(gen_snd80s(f, gs))) for f in SND80S))
     write('attract.js', 'LRP.attract=%s;\n' % J(att))
     write('boards.js', 'LRP.boards=%s;\nLRP.ident=%s;\n' % (J(boards), J(ident)))
     write('freeplay_patches.js', 'LRP.patches=%s;\n' % J(pat))
