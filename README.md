@@ -55,7 +55,10 @@ python tools/release.py              takes them over, generates, tests, builds u
 For each entry in `tools/boards.json` the script looks in the same `bin` folder for the same file name with
 the same board id (first digit, or the number before the dot) and a higher version. If anything fails,
 `docs/`, `boards.json` and the last upload folder stay as they were. New boards are entered in
-`boards.json` by hand; the script reports new files without an entry. It does not upload anything.
+`boards.json` by hand; the script reports new files without an entry. It does not commit or push anything.
+
+To publish, commit and push the changes: GitHub Pages serves `docs/` from `main`. `upload/rompusher` is a
+copy for another web server and is not needed for this.
 
 ### File format
 

@@ -4,7 +4,7 @@
 
 Ablauf: neueste .jic je Board suchen -> boards.json -> gen_data.py -> alle Tests ->
 upload/rompusher. Bei einem Fehler wird der alte Stand wiederhergestellt. Es wird nichts
-hochgeladen und in den Nachbarprojekten nur gelesen.
+committet oder gepusht und in den Nachbarprojekten nur gelesen.
 """
 import argparse, datetime, hashlib, json, os, re, shutil, subprocess, sys, tempfile
 
@@ -122,7 +122,8 @@ def main():
     finally:
         shutil.rmtree(tmp, ignore_errors=True)       # enthaelt Testausgaben mit ROMs
     n = sum(len(f) for _, _, f in os.walk(UPLOAD))
-    print('\nFertig: %d neue Releases. Hochladen: Inhalt von %s (%d Dateien)' % (len(changed), UPLOAD, n))
+    print('\nFertig: %d neue Releases. Veroeffentlichen: Aenderungen committen und pushen, GitHub Pages liefert docs/ aus.' % len(changed))
+    print('Kopie fuer einen anderen Webserver (nicht noetig): %s (%d Dateien)' % (UPLOAD, n))
 
 
 if __name__ == '__main__':
