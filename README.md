@@ -98,3 +98,10 @@ System 80/80A the credit display (`cc` instead of `99`) and a few bytes at the e
 
 `freeplay_patches.js` only contains new bytes; code that was moved within the original is copied from the
 user's ROM. Without this file the page still works, but without the patched slots.
+
+## License
+
+[GPL-3.0](LICENSE). Not covered by it:
+
+- the free play patches in `docs/data/freeplay_patches.js`, which are the work of McZonk
+- the font Kaushan Script, which is under the SIL Open Font License (`docs/fonts/OFL.txt`)
