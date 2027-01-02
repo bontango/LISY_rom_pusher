@@ -25,7 +25,7 @@ LRP.base = LRP.base || {};
   LRP.FAM = FAM;
   const sounds = fam => LRP.games[fam].filter(s => s.at !== undefined);
   // welche Systeme kommen fuer eine unbekannte Datei in Frage?
-  LRP.famsFor = i => i.epcs === 'EPCS4' ? [i.chip === 'EP2C5' ? 'fa1' : 'gs80'] : i.chip === 'EP4CE10' ? ['fa80', 'fa80s2', 'fa80s3'] : Object.keys(FAM).filter(f => f !== 'gs80' && (!FAM[f].dir || FAM[f].dir === DIRMAX) && (i.chip === 'EP4CE6' || !FAM[f].bank));
+  LRP.famsFor = i => i.epcs === 'EPCS4' ? [i.chip === 'EP2C5' ? 'fa1' : 'gs80'] : i.chip === 'EP4CE10' ? ['fa80', 'fa80s2', 'fa80s3'] : Object.keys(FAM).filter(f => (!FAM[f].dir || FAM[f].dir === DIRMAX) && (i.chip === 'EP4CE6' || f === 'gs80' || !FAM[f].bank));
 
   // Fehler mit uebersetzbarem Schluessel
   class LrpError extends Error {

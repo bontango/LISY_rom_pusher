@@ -205,7 +205,7 @@ ESP32</td>
 ESP32</td>
 </tr>
 <tr>
-<td>Gosof80 HW 5.x</td>
+<td>Gosof80</td>
 <td>son, System 1 et System 80/80A</td>
 <td><code>.jic</code></td>
 </tr>
@@ -216,8 +216,10 @@ ESP32</td>
 </tr>
 </tbody>
 </table>
-<p>Les Gosof80 HW 2.x à 4.x lisent leurs jeux uniquement sur carte SD.
-Elles apparaissent dans la liste, mais ne peuvent pas être choisies.</p>
+<p>Les Gosof80 HW 2.x à 4.x chargent leurs jeux depuis la flash à partir
+de la version x.104, si aucune carte SD n&#39;est insérée. La Gosof80
+HW 2.x avec carte Cyclone II lit ses jeux uniquement sur carte SD. Elle
+apparaît dans la liste, mais ne peut pas être choisie.</p>
 <blockquote>
 <p>La page relit et compare chaque fichier créé. Les essais sur les
 cartes réelles ne sont pas encore terminés pour toutes les variantes.
@@ -262,7 +264,8 @@ Cela concerne d&#39;autres versions ou des fichiers que vous avez générés
 vous-même. Si la page ne connaît pas le fichier, vous devez choisir le
 système. Un tel fichier ne fonctionne que si sa version sait charger les
 jeux depuis la flash : GottFA1 à partir de x.30, GottFA80 à partir de
-x.05, Gosof80 HW 5.x et Gosof80B. Les ROM déjà présentes dans le fichier
+x.05, Gosof80 HW 2.x à 4.x à partir de x.104, Gosof80 HW 5.x et
+Gosof80B. Les ROM déjà présentes dans le fichier
 sont entièrement remplacées.</p>
 <h3 id="42-zip-pinmame">4.2. ZIP PinMAME</h3>
 <p>Ajoutez autant de ZIP que vous voulez, l&#39;un après l&#39;autre ou tous
@@ -405,6 +408,11 @@ puis coupez et rétablissez l&#39;alimentation.</p>
 </tr>
 </thead>
 <tbody>
+<tr>
+<td>Gosof80 HW 2.x à 4.x</td>
+<td>mêmes DIP qu&#39;avant</td>
+<td>démarrer sans carte SD</td>
+</tr>
 <tr>
 <td>Gosof80 HW 5.x</td>
 <td>banc DIP S2</td>

@@ -1,7 +1,7 @@
 # LISY ROM Pusher
 
 Web page that puts your own PinMAME ROMs into the programming files of the Gottlieb MPU boards
-**GottFA1** (System 1) and **GottFA80** (System 80/80A/80B) and of the sound boards **Gosof80** HW 5.x
+**GottFA1** (System 1) and **GottFA80** (System 80/80A/80B) and of the sound boards **Gosof80**
 and **Gosof80B** (System 80B, System 3 group 1). The boards then read their games from the FPGA flash.
 
 Everything runs in the browser: no upload, no installation. No game ROMs are included.
@@ -78,8 +78,9 @@ FA_Control holds the same area without bit reversal. Slot layout: see `make_flas
 | `gs766` | 24 KByte | yrom1, yrom2, drom |
 | `gs886g2`, `gs886g3`, `gssys3` | 64 KByte | yrom, drom |
 
-Gosof80 HW 2.x to 4.x read games from SD card only. They are shown disabled in the selection, their
-`.jic` files are rejected with a message.
+Gosof80 HW 2.x to 4.x load games from the flash since x.104, if no SD card is inserted; older `.jic` files
+are rejected with a message. HW 2.x with Cyclone II reads games from SD card only and is shown disabled in
+the selection.
 
 ### Differences from the internal `_roms` files
 

@@ -204,7 +204,7 @@ ESP32</td>
 ESP32</td>
 </tr>
 <tr>
-<td>Gosof80 HW 5.x</td>
+<td>Gosof80</td>
 <td>sound, System 1 and System 80/80A</td>
 <td><code>.jic</code></td>
 </tr>
@@ -215,8 +215,10 @@ ESP32</td>
 </tr>
 </tbody>
 </table>
-<p>Gosof80 HW 2.x to 4.x read their games from SD card only. They are
-shown in the list, but cannot be selected.</p>
+<p>Gosof80 HW 2.x to 4.x load their games from the flash from version
+x.104 on, if no SD card is inserted. Gosof80 HW 2.x with the Cyclone II
+board reads its games from SD card only. It is shown in the list, but
+cannot be selected.</p>
 <blockquote>
 <p>The page reads every file it creates back and compares it. Tests on
 the real boards are not finished yet for all variants. Keep your SD
@@ -257,7 +259,8 @@ variants.</p>
 meant for other versions or for files you built yourself. If the page
 does not know the file, you have to choose the system. Such a file only
 works if its version can load games from the flash: GottFA1 x.30 or
-later, GottFA80 x.05 or later, Gosof80 HW 5.x and Gosof80B. ROMs that
+later, GottFA80 x.05 or later, Gosof80 HW 2.x to 4.x x.104 or later,
+Gosof80 HW 5.x and Gosof80B. ROMs that
 are already in the file are replaced completely.</p>
 <h3 id="42-pinmame-zips">4.2. PinMAME ZIPs</h3>
 <p>Add as many ZIPs as you like, one after the other or all at once.
@@ -394,6 +397,11 @@ then switch the power off and on again.</p>
 </tr>
 </thead>
 <tbody>
+<tr>
+<td>Gosof80 HW 2.x to 4.x</td>
+<td>same DIP switches as before</td>
+<td>start without SD card</td>
+</tr>
 <tr>
 <td>Gosof80 HW 5.x</td>
 <td>DIP bank S2</td>

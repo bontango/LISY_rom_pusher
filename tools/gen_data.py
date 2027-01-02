@@ -248,7 +248,7 @@ def gen1():
     return slots, attract
 
 
-# --- Gosof80 HW 5.x (4 KByte je Spiel, make_sd.bat) -----------------------------------------
+# --- Gosof80 (4 KByte je Spiel, make_sd.bat) -----------------------------------------
 def gen_gs80():
     img = rd(IMGG, 660 * 512 + 64 * 4096)[660 * 512:]
     slots, n = [], -1
@@ -341,8 +341,8 @@ BIN_BOARDS = [
     dict(id='fa1_bin', fam='fa1', kind='bin', board='GottFA1 PLuS', variant='HW 2.0x · Cyclone IV board v7 (ESP32)', file='GottFA1_PLuS_v4xx'),
     dict(id='fa80_bin', fam='fa80', kind='bin', board='GottFA80 PLuS', variant='HW 2.1x · Cyclone IV board v7.1 (ESP32)', file='GottFA80_PLuS_v8xx'),
     dict(id='fa80_smdbin', fam='fa80', kind='bin', board='GottFA80', variant='SMD HW 1.1 · Cyclone IV board v7.1 (ESP32)', file='GottFA80_v110_v8xx'),
-    # nur Hinweis in der Auswahl: diese Platinen lesen die Spiele ausschliesslich von SD-Karte
-    dict(id='gs80_sd', fam='gs80', kind='sd', board='Gosof80', variant='HW 2.x / 3.x / 4.x', file=''),
+    # nur Hinweis in der Auswahl: diese Platine liest die Spiele ausschliesslich von SD-Karte
+    dict(id='gs80_sd', fam='gs80', kind='sd', board='Gosof80', variant='HW 2.x · Cyclone II board', file=''),
 ]
 
 
@@ -375,8 +375,8 @@ def gen_boards():
                 except (ValueError, struct.error): continue
                 h = hashlib.sha256(b[o:o + rom]).hexdigest()
                 if h in good: continue
-                # Gosof80 HW 5.x und Gosof80B lesen seit dem ersten Release aus dem Flash
-                new = [q for q in BOARDS if root == BING and os.path.dirname(q[2]) == os.path.basename(d)]
+                # Gosof80 HW 5.x und Gosof80B lesen seit dem ersten Release aus dem Flash, HW 2.x bis 4.x erst ab x.104
+                new = [q for q in BOARDS if root == BING and os.path.dirname(q[2]) == os.path.basename(d) and q[2].startswith(('HW5x_', '80B_'))]
                 ident[h] = dict(ok=True, fam=new[0][1], file=x, title=new[0][3] + ' ' + new[0][4]) if new else dict(ok=False, fam=rf, file=x)
     for b in BIN_BOARDS: b['title'] = b['board'] + ' ' + b['variant']
     return out + BIN_BOARDS, ident

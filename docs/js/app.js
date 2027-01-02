@@ -100,8 +100,11 @@
   }
   const isGame = n => n < LRP.FAM[S.board.fam].slots;       // darueber: 80B-Sound-ROMs (GottFA80S HW 2.0)
   const variants = () => LRP.boards.filter(b => b.board === S.model);
+  // Gosof80 HW 2.x bis 4.x (EPCS16): SD-Karte hat Vorrang, HW 5.x (EPCS4) hat keine
+  const gosofSd = () => S.board && S.board.fam === 'gs80' && S.info && S.info.epcs === 'EPCS16';
   function howto(b) {
     if (b.nosd) return t('how_nosd');
+    if (gosofSd()) return t('how_gssd');
     const bank = LRP.FAM[b.fam].bank;
     if (!bank) return t(b.kind === 'bin' ? 'how_bin' : 'how_jic');
     return [t('how_gs', bank), ...(b.fam === 'gs80' || b.fam === 'gs766' ? [] : [t('how_u1')]), ...(b.fam === 'gssys3' ? [t('how_sys3')] : [])].join(' ');
@@ -148,7 +151,7 @@
     const games = res.filter(r => isGame(r.n)), ready = games.filter(r => r.data).length;
     $('sum').replaceChildren(line(ready ? 'ok' : 'muted', S.board && ar.length ? t('sum', ready, games.filter(r => r.status !== 'reserved').length, games.filter(r => r.status === 'missing').length) : t('sum0')));
     $('games').hidden = !rows.length;
-    $('dipHead').textContent = 'DIP' + (S.board && S.board.nosd ? ' S6' : S.board && LRP.FAM[S.board.fam].bank ? ' ' + LRP.FAM[S.board.fam].bank : '');
+    $('dipHead').textContent = 'DIP' + (S.board && S.board.nosd ? ' S6' : S.board && LRP.FAM[S.board.fam].bank && !gosofSd() ? ' ' + LRP.FAM[S.board.fam].bank : '');
     $('games').tBodies[0].replaceChildren(...rows.map(r => {
       const tr = el('tr'), snd = !isGame(r.n), fp = !snd && S.board.fam.startsWith('fa80') && r.n >= 64, num = snd ? r.n - 128 : fp ? r.n - 64 : r.n;
       const a = el('td', 'num', num + (fp ? ' · ' + t('fp') : snd ? ' · ' + t('snd') : '')), b = el('td'), c = el('td', '', r.title), d = el('td', r.status, t('st_' + r.status));

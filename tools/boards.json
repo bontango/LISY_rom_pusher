@@ -1,5 +1,5 @@
 {
-"stand": "2027-01-01",
+"stand": "2027-01-02",
 "angeboten": [
 {"id": "fa1_131", "fam": "fa1", "file": "GottFA1_CycloneII/GottFA1_v131.jic", "board": "GottFA1 / GottFA1 PLuS HW 1.x", "variant": "Cyclone II board"},
 {"id": "fa1_231", "fam": "fa1", "file": "GottFA1_CycloneIV_v3/GottFA1_v231.jic", "board": "GottFA1 / GottFA1 PLuS HW 1.x", "variant": "Cyclone IV board v3.x"},
@@ -23,11 +23,16 @@
 {"id": "fa80_206", "fam": "fa80", "file": "v110/GottFA80_v110_v207.jic", "board": "GottFA80", "variant": "SMD HW 1.1 · Cyclone IV board v3.x"},
 {"id": "fa80_306", "fam": "fa80", "file": "v110/GottFA80_v110_v307.jic", "board": "GottFA80", "variant": "SMD HW 1.1 · Cyclone IV board v4.x"},
 {"id": "fa80_406", "fam": "fa80", "file": "v110/GottFA80_v110_v407.jic", "board": "GottFA80", "variant": "SMD HW 1.1 · Cyclone 10"},
-{"id": "gs80_7", "fam": "gs80", "file": "HW5x_Cyclone_IV/GOSOF80_HW5.x_v7.103.jic", "board": "Gosof80", "variant": "HW 5.x · Cyclone IV"},
-{"id": "gs80b_8", "fam": "gs766", "file": "80B_ma766/GOSOF80_80B_ma766_v8.103.jic", "board": "Gosof80B", "variant": "MA-766 · Rock … Arena"},
-{"id": "gs80b_9", "fam": "gs886g2", "file": "80B_ma886_gen2/GOSOF80_80B_ma886_gen2_v9.103.jic", "board": "Gosof80B", "variant": "MA-886 Gen 2 · Victory … Excalibur"},
-{"id": "gs80b_10", "fam": "gs886g3", "file": "80B_ma886_gen3/GOSOF80_80B_ma886_gen3_v10.103.jic", "board": "Gosof80B", "variant": "MA-886 Gen 3 · Bad Girls … Night Moves"},
-{"id": "gs80b_11", "fam": "gssys3", "file": "80B_sys3_g1/GOSOF80_80B_sys3_g1_v11.103.jic", "board": "Gosof80B", "variant": "System 3 · Lights, Camera, Action … Hoops"}
+{"id": "gs80_2", "fam": "gs80", "file": "Cyclone_IV_v3/GOSOF80_HW2.x_v2.104.jic", "board": "Gosof80", "variant": "HW 2.x · Cyclone IV board v3.x"},
+{"id": "gs80_3", "fam": "gs80", "file": "Cyclone_IV_v4/GOSOF80_HW2.x_v3.104.jic", "board": "Gosof80", "variant": "HW 2.x · Cyclone IV board v4.x"},
+{"id": "gs80_4", "fam": "gs80", "file": "Cyclone_10/GOSOF80_HW2.x_v4.104.jic", "board": "Gosof80", "variant": "HW 2.x · Cyclone 10 board"},
+{"id": "gs80_6", "fam": "gs80", "file": "HW3x_Cyclone_IV/GOSOF80_HW3.x_v6.104.jic", "board": "Gosof80", "variant": "HW 3.x · Cyclone IV"},
+{"id": "gs80_5", "fam": "gs80", "file": "HW4x_Cyclone_10/GOSOF80_HW4.x_v5.104.jic", "board": "Gosof80", "variant": "HW 4.x · Cyclone 10"},
+{"id": "gs80_7", "fam": "gs80", "file": "HW5x_Cyclone_IV/GOSOF80_HW5.x_v7.104.jic", "board": "Gosof80", "variant": "HW 5.x · Cyclone IV"},
+{"id": "gs80b_8", "fam": "gs766", "file": "80B_ma766/GOSOF80_80B_ma766_v8.104.jic", "board": "Gosof80B", "variant": "MA-766 · Rock … Arena"},
+{"id": "gs80b_9", "fam": "gs886g2", "file": "80B_ma886_gen2/GOSOF80_80B_ma886_gen2_v9.104.jic", "board": "Gosof80B", "variant": "MA-886 Gen 2 · Victory … Excalibur"},
+{"id": "gs80b_10", "fam": "gs886g3", "file": "80B_ma886_gen3/GOSOF80_80B_ma886_gen3_v10.104.jic", "board": "Gosof80B", "variant": "MA-886 Gen 3 · Bad Girls … Night Moves"},
+{"id": "gs80b_11", "fam": "gssys3", "file": "80B_sys3_g1/GOSOF80_80B_sys3_g1_v11.104.jic", "board": "Gosof80B", "variant": "System 3 · Lights, Camera, Action … Hoops"}
 ],
 "frueher": [
 {"id": "fa80_205", "fam": "fa80", "file": "v110/GottFA80_v110_v205.jic", "board": "GottFA80", "variant": "SMD HW 1.1 · Cyclone IV board v3.x"},
@@ -41,6 +46,11 @@
 {"id": "gottfa80s_v545", "fam": "fa80", "file": "80S/HW_1.0/Cyclone_IV/GottFA80S_v545.jic", "board": "GottFA80S", "variant": "HW 1.1 modified (CS_SDcard on pin 42) · Cyclone IV"},
 {"id": "gottfa80_v110_v206", "fam": "fa80", "file": "v110/GottFA80_v110_v206.jic", "board": "GottFA80", "variant": "SMD HW 1.1 · Cyclone IV board v3.x"},
 {"id": "gottfa80_v110_v306", "fam": "fa80", "file": "v110/GottFA80_v110_v306.jic", "board": "GottFA80", "variant": "SMD HW 1.1 · Cyclone IV board v4.x"},
-{"id": "gottfa80_v110_v406", "fam": "fa80", "file": "v110/GottFA80_v110_v406.jic", "board": "GottFA80", "variant": "SMD HW 1.1 · Cyclone 10"}
+{"id": "gottfa80_v110_v406", "fam": "fa80", "file": "v110/GottFA80_v110_v406.jic", "board": "GottFA80", "variant": "SMD HW 1.1 · Cyclone 10"},
+{"id": "gosof80_hw5_x_v7_103", "fam": "gs80", "file": "HW5x_Cyclone_IV/GOSOF80_HW5.x_v7.103.jic", "board": "Gosof80", "variant": "HW 5.x · Cyclone IV"},
+{"id": "gosof80_80b_ma766_v8_103", "fam": "gs766", "file": "80B_ma766/GOSOF80_80B_ma766_v8.103.jic", "board": "Gosof80B", "variant": "MA-766 · Rock … Arena"},
+{"id": "gosof80_80b_ma886_gen2_v9_103", "fam": "gs886g2", "file": "80B_ma886_gen2/GOSOF80_80B_ma886_gen2_v9.103.jic", "board": "Gosof80B", "variant": "MA-886 Gen 2 · Victory … Excalibur"},
+{"id": "gosof80_80b_ma886_gen3_v10_103", "fam": "gs886g3", "file": "80B_ma886_gen3/GOSOF80_80B_ma886_gen3_v10.103.jic", "board": "Gosof80B", "variant": "MA-886 Gen 3 · Bad Girls … Night Moves"},
+{"id": "gosof80_80b_sys3_g1_v11_103", "fam": "gssys3", "file": "80B_sys3_g1/GOSOF80_80B_sys3_g1_v11.103.jic", "board": "Gosof80B", "variant": "System 3 · Lights, Camera, Action … Hoops"}
 ]
 }

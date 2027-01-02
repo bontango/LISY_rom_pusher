@@ -78,9 +78,9 @@ for (const f of refs) {
     }
   });
 }
-await t('Anzahl Referenzen (>= 47 jic, >= 4 bin)', () => {
+await t('Anzahl Referenzen (>= 57 jic, >= 4 bin)', () => {
   const j = refs.filter(f => f.endsWith('.jic')).length, b = refs.length - j;
-  assert(j >= 47 && b >= 4, j + ' jic, ' + b + ' bin');
+  assert(j >= 57 && b >= 4, j + ' jic, ' + b + ' bin');
 });
 
 // --- 2. aus Zips ---
@@ -190,7 +190,7 @@ await t('EPCS4: Bitstream reicht in ROM-Bereich', async () => {
 });
 await t('Systeme fuer unbekannte Dateien', async () => {
   const f = async id => L.famsFor(L.parseJic(await L.unpackBase(id))).join();
-  assert(await f('gs80_7') === 'gs80' && await f('fa1_431') === 'fa1,fa80' && await f('gs80b_8') === 'fa1,fa80,gs766,gs886g2,gs886g3,gssys3', 'famsFor');
+  assert(await f('gs80_7') === 'gs80' && await f('fa1_431') === 'fa1,fa80,gs80' && await f('gs80_5') === 'fa1,fa80,gs80' && await f('gs80b_8') === 'fa1,fa80,gs80,gs766,gs886g2,gs886g3,gssys3', 'famsFor');
 });
 await t('EP4CE10: Systeme und Sound-Bereich', async () => {
   const b = await L.unpackBase('fa80_s565'), i = L.parseJic(b);
@@ -208,7 +208,8 @@ await t('80B-Spiel ohne Sound-ROMs -> Hinweis', async () => {
   assert(!(await L.checkSlots('fa80', p)).find(q => q.n === 43).notes.some(q => q.key === 'n_snd80b'), 'nur HW 2.0 EP4CE10');
 });
 await t('ROM-Bereich zu gross fuer EPCS4', async () => throws('e_too_big', async () => L.make('gs886g2', new Map([[4, new Uint8Array(0x10000)]]), await L.unpackBase('gs80_7'))));
-await t('Gosof80 HW 2.x (nur SD-Karte) wird abgelehnt', () => throws('e_no_loader', () => L.identify(rd(BG, 'Cyclone_IV_v4/GOSOF80_HW2.x_v3.103.jic'))));
+for (const f of ['Cyclone_IV_v3/GOSOF80_HW2.x_v2.103', 'Cyclone_IV_v4/GOSOF80_HW2.x_v3.103', 'Cyclone_10/GOSOF80_HW2.x_v4.103', 'HW3x_Cyclone_IV/GOSOF80_HW3.x_v6.103', 'HW4x_Cyclone_10/GOSOF80_HW4.x_v5.103'])
+  await t('vor x.104 nur SD-Karte, wird abgelehnt: ' + f, () => throws('e_no_loader', () => L.identify(rd(BG, f + '.jic'))));
 await t('Release ohne Flash-Lader', () => throws('e_no_loader', () => L.identify(rd(B80, '80S/HW_1.2/Cyclone_IV/GottFA80S_v535.jic'))));
 await t('unbekanntes JIC wird gemeldet', async () => assert((await L.identify(mod(d => { d[0x9D + 0x1000] ^= 1; }))).known === null));
 await t('leere Auswahl', () => throws('e_none', () => L.make('fa80', new Map(), jic)));

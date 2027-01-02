@@ -200,7 +200,7 @@ installiert und nichts hochgeladen.</p>
 <td><code>.jic</code>, bei der Platine mit ESP32 <code>.bin</code></td>
 </tr>
 <tr>
-<td>Gosof80 HW 5.x</td>
+<td>Gosof80</td>
 <td>Sound, System 1 und System 80/80A</td>
 <td><code>.jic</code></td>
 </tr>
@@ -211,8 +211,10 @@ installiert und nichts hochgeladen.</p>
 </tr>
 </tbody>
 </table>
-<p>Gosof80 HW 2.x bis 4.x lesen ihre Spiele nur von SD-Karte. Sie stehen
-in der Liste, lassen sich aber nicht auswählen.</p>
+<p>Gosof80 HW 2.x bis 4.x laden ihre Spiele ab Version x.104 aus dem
+Flash, wenn keine SD-Karte steckt. Gosof80 HW 2.x mit Cyclone-II-Board
+liest die Spiele nur von SD-Karte. Diese Variante steht in der Liste,
+lässt sich aber nicht auswählen.</p>
 <blockquote>
 <p>Die Seite liest jede erzeugte Datei zurück und vergleicht sie. Die
 Tests auf den echten Platinen sind noch nicht für alle Varianten
@@ -255,7 +257,8 @@ stehen in der Anleitung Ihrer Platine.</p>
 Das ist für andere Versionen oder selbst gebaute Dateien gedacht. Kennt
 die Seite die Datei nicht, müssen Sie das System auswählen. Eine solche
 Datei funktioniert nur, wenn ihre Version Spiele aus dem Flash laden
-kann: GottFA1 ab x.30, GottFA80 ab x.05, Gosof80 HW 5.x und Gosof80B.
+kann: GottFA1 ab x.30, GottFA80 ab x.05, Gosof80 HW 2.x bis 4.x ab
+x.104, Gosof80 HW 5.x und Gosof80B.
 Bereits enthaltene ROMs werden komplett ersetzt.</p>
 <h3 id="42-pinmame-zips">4.2. PinMAME-Zips</h3>
 <p>Fügen Sie beliebig viele Zips hinzu, nacheinander oder alle auf
@@ -396,6 +399,11 @@ Programmer, dann die Versorgung aus- und wieder einschalten.</p>
 </tr>
 </thead>
 <tbody>
+<tr>
+<td>Gosof80 HW 2.x bis 4.x</td>
+<td>dieselben DIP-Schalter wie bisher</td>
+<td>ohne SD-Karte starten</td>
+</tr>
 <tr>
 <td>Gosof80 HW 5.x</td>
 <td>DIP-Bank S2</td>

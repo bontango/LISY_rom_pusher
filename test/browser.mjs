@@ -91,6 +91,7 @@ try {
   const R = 'Soundboards/FPGA Soundboard GTB/Gosof80B/roms';
   await scenario('web_hw20', web, { board: 'fa80_s565', lang: 'de', roms: ['my_PINMAME', 'pinmame', R], shots: true });
   await scenario('web_gosof80', web, { board: 'gs80_7', lang: 'fr' });
+  await scenario('web_gosof80_hw4', web, { board: 'gs80_5', lang: 'de', shots: true });
   await scenario('web_gosof80b', web, { board: 'gs80b_8', lang: 'en', roms: [R], shots: true });
   await scenario('datei_gosof80b_sys3', file, { board: 'gs80b_11', lang: 'de', roms: [R + '/SYS3/roms_Gruppe1'] });
 } catch (e) { bad++; console.log(e.stack); }
